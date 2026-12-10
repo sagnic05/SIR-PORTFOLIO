@@ -19,7 +19,7 @@ if(Q('#intro'))runIntro();else{docEl.classList.remove('intro-on');docEl.classLis
 setTimeout(()=>{if(docEl.classList.contains('intro-on')&&Q('#intro')&&!Q('#intro').classList.contains('open'))openCurtain()},9000);
 
 /* ---------------- Reveals + count-up (IntersectionObserver, unobserved after first use) ---------------- */
-function count(b){const n=+b.dataset.n,s=b.dataset.s;if(reduce){b.textContent=n.toLocaleString()+s;return}let t0;const f=t=>{t0=t0||t;const k=Math.min((t-t0)/1400,1),e=1-Math.pow(1-k,3);b.textContent=Math.round(n*e).toLocaleString()+s;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function count(b){const n=+b.dataset.n,s=b.dataset.s;if(reduce){b.textContent=(b.dataset.p||'')+n.toLocaleString()+s;return}let t0;const f=t=>{t0=t0||t;const k=Math.min((t-t0)/1400,1),e=1-Math.pow(1-k,3);b.textContent=(b.dataset.p||'')+Math.round(n*e).toLocaleString()+s;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 const rio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');const b=e.target.querySelector('[data-n]');if(b)count(b);rio.unobserve(e.target)}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
 QA('.rv,.pr,.ed,.job,.cert').forEach(el=>rio.observe(el));
 if(!('IntersectionObserver' in window))QA('.rv,.pr,.ed,.job,.cert').forEach(e=>e.classList.add('in'));
@@ -34,20 +34,20 @@ QA('.job').forEach(j=>jio.observe(j));
 
 /* ---------------- Ambient animation only while its section is on screen ---------------- */
 const aio=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('live',e.isIntersecting)),{threshold:0});
-QA('.hero,.contact,.numbers,.ticker').forEach(s=>aio.observe(s));
+QA('.hero,.contact,.numbers,.ticker,.cover').forEach(s=>aio.observe(s));
 document.addEventListener('visibilitychange',()=>docEl.classList.toggle('paused',document.hidden));
 
 /* ---------------- Navigation: active section + sliding glass indicator ---------------- */
 const menu=Q('#menu'),links=QA('#menu a'),ind=Q('#ind'),nav=Q('#nav');
 const map={numbers:'home',ticker:'home'};
 function setActive(id){id=map[id]||id;let on=null;links.forEach(a=>{const m=a.getAttribute('href')==='#'+id;a.classList.toggle('on',m);if(m){a.setAttribute('aria-current','true');on=a}else a.removeAttribute('aria-current')});moveInd(on)}
-function moveInd(a){if(!a||!ind||innerWidth<1000){ind&&(ind.style.opacity=0);return}ind.style.opacity=1;ind.style.transform=`translate3d(0,${a.offsetTop+a.offsetHeight/2}px,0)`}
+function moveInd(a){if(!a||!ind||innerWidth<1180){ind&&(ind.style.opacity=0);return}ind.style.opacity=1;ind.style.width=a.offsetWidth+'px';ind.style.transform=`translate3d(${a.offsetLeft}px,0,0)`}
 const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setActive(e.target.id)}),{rootMargin:'-45% 0px -50% 0px'});
 QA('main section').forEach(s=>sio.observe(s));
 addEventListener('resize',()=>moveInd(links.find(a=>a.classList.contains('on'))));
 document.fonts&&document.fonts.ready.then(()=>moveInd(links.find(a=>a.classList.contains('on'))));
 const burger=Q('#burger');
-function menuOpen(v){nav.classList.toggle('open',v);burger.setAttribute('aria-expanded',v);burger.setAttribute('aria-label',v?'Close menu':'Open menu')}
+function menuOpen(v){nav.classList.toggle('open',v);docEl.classList.toggle('menu-open',v&&innerWidth<1180);burger.setAttribute('aria-expanded',v);burger.setAttribute('aria-label',v?'Close menu':'Open menu')}
 burger.onclick=()=>menuOpen(!nav.classList.contains('open'));menu.onclick=e=>{if(e.target.closest('a'))menuOpen(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
 addEventListener('click',e=>{if(nav.classList.contains('open')&&!e.target.closest('#menu,#burger'))menuOpen(false)});

@@ -13,9 +13,8 @@ themeBtn.onclick=()=>{root.classList.add('no-trans');applyTheme(root.dataset.the
 applyTheme(root.dataset.theme==='light'?'light':'dark',false);
 
 /* ---------- Stats + about highlights ---------- */
-$('#stats').innerHTML=C.stats.map(s=>`<div class="rv"><b data-n="${s[0]}" data-s="${s[1]}">${s[0].toLocaleString()}${s[1]}</b><span>${s[2]}</span></div>`).join('');
-$('#hl').innerHTML=[["10+","Years in IT infrastructure and networking"],["200–4,500","Team members led during election operations"],["3","Bihar, Maharashtra, Jammu & Kashmir"],["PMP","IIM Ranchi, February 2026"]]
-  .map(h=>`<div class="rv"><dt>${h[0]}</dt><dd>${h[1]}</dd></div>`).join('');
+$('#stats').innerHTML=C.stats.map((s,i)=>`<div class="rv st${i}"><b data-n="${s[0]}" data-s="${s[1]}" data-p="${s[3]||''}">${s[3]||''}${s[0].toLocaleString()}${s[1]}</b><span>${s[2]}</span></div>`).join('')+`<a class="rv st3" href="#coverage"><small>Geographical coverage</small><em>${C.coverage.map(c=>c.name).join(' · ')}</em><span>Election, Data Centre and Command Centre projects →</span></a>`;
+
 
 /* ---------- Experience: career rail + timeline (all five entries) ---------- */
 const yr=e=>+((e[2].match(/\d{4}/)||[0])[0]);
@@ -23,7 +22,7 @@ $('#rail').innerHTML=C.experience.map((e,i)=>({e,i,y:yr(e)})).sort((a,b)=>a.y-b.
   .map(x=>`<li class="rv"><a href="#job-${x.i}"><b>${x.y}</b><span>${esc(x.e[1])}</span><small>${esc(x.e[0].split(' · ')[0].split(',')[0])}</small></a></li>`).join('');
 $('#tl').insertAdjacentHTML('beforeend',C.experience.map((e,i)=>{
   const [from,to]=e[2].split(' – ');
-  return `<article class="job rv${i===0?' open':''}" id="job-${i}"><i class="dot" aria-hidden="true"></i>
+  return `<article class="job rv${i===0?' open':''}" id="job-${i}"><i class="dot" aria-hidden="true"></i><span class="jn" aria-hidden="true">${String(i+1).padStart(2,'0')}</span>
   <div class="jd"><b>${from}</b><span>${to}</span></div>
   <div class="jc"><h3>${esc(e[1])}</h3><p class="co">${esc(e[0])}</p>
   <button type="button" aria-expanded="${i===0}" aria-controls="jb-${i}">${i===0?'Hide responsibilities':'Show responsibilities'}</button>
@@ -52,11 +51,12 @@ function lazy(el,src,label,zoom,msg){el._a=[src,label,zoom,msg];el.innerHTML=ph(
 
 /* ---------- Projects: ten case studies, four slots each ---------- */
 $('#proj').innerHTML=C.projects.map((p,i)=>{const n=String(i+1).padStart(2,'0');
-return `<article class="pr ${i%2?'flip':''}" id="proj-${i+1}">
+return `<article class="pr v${i%4} ${i%2?'flip':''}" id="proj-${i+1}">
   <span class="pn" aria-hidden="true">${n}</span>
   <div class="gal">${[1,2,3,4].map(k=>`<div class="slot s${k}" data-p="${i+1}" data-k="${k}"></div>`).join('')}</div>
   <div class="info glass"><p class="idx">Project ${n} of 10</p><h3>${esc(p[0])}</h3><p class="org">${esc(p[1])}</p>
   <p class="tags">${(C.projectTags[i]||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</p>
+  <p class="pcap">${(C.projectCats[i]||[]).map(id=>esc(C.capabilities.find(c=>c.id===id).title)).join(' · ')}</p>
   <ul>${p[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></article>`}).join('');
 $$('#proj .slot').forEach(s=>{const p=+s.dataset.p,n=+s.dataset.k;lazy(s,C.projectImage(p,n),`${C.projects[p-1][0]} — photo ${n}`,true,'Photo '+String(n).padStart(2,'0')+' to be added')});
 
@@ -65,7 +65,7 @@ const KIND={certificate:'Certificate',award:'Award'};
 const isPdf=f=>/\.pdf($|\?)/i.test(f);
 function renderCerts(){const g=$('#certs');
   g.innerHTML=C.certificates.map((c,i)=>`<figure class="cert" data-k="${c.kind}"><div class="slot doc" data-i="${i}"></div>
-   <figcaption><span class="kind">${KIND[c.kind]||'Document'}</span><h3>${esc(c.title)}</h3><p>${esc([c.issuer,c.date].filter(Boolean).join(' · '))}</p></figcaption></figure>`).join('')
+   <figcaption><span class="kind">${KIND[c.kind]||'Document'}</span><h3>${esc(c.title)}</h3><p>${esc([c.issuer,c.date].filter(Boolean).join(' · '))}</p>${EDIT&&c.note?`<p class="note">${esc(c.note)}</p>`:''}</figcaption></figure>`).join('')
    +`<figure class="cert add" data-k="add" aria-label="Space reserved for future certificates"><div class="slot doc"><span class="ph"><b>Next certificate</b><small>This space is reserved. New certificates are added in config.js.</small></span></div></figure>`;
   $$('.slot[data-i]',g).forEach(s=>{const c=C.certificates[+s.dataset.i];
     if(isPdf(c.file)){s.innerHTML=`<a class="pdf" href="${esc(c.file)}" target="_blank" rel="noopener"><b>PDF</b><small>Open ${esc(c.title)}</small></a>`;
@@ -103,3 +103,56 @@ $('#resume').onclick=async e=>{if(location.protocol==='file:')return;try{const r
 function splitWords(el){let n=0;(function walk(node){[...node.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(' ');return}const w=document.createElement('span');w.className='w';const i=document.createElement('span');i.style.setProperty('--i',n++);i.textContent=t;w.append(i);f.append(w)});c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})})(el)}
 $$('.disp').forEach(splitWords);
 [['#n1',0],['#n2',5]].forEach(([s,o])=>{const el=$(s),t=el.textContent;el.textContent='';[...t].forEach((ch,i)=>{const c=document.createElement('span');c.className='c';c.style.setProperty('--i',o+i);c.textContent=ch;el.append(c)})});
+
+
+/* ---------- Capabilities: bento of 12 areas in three groups (management / infrastructure / operations) ---------- */
+const CAPS=C.capabilities,GROUPS={management:['Management','Planning, coordination and delivery'],infrastructure:['Infrastructure & Networks','Systems, networks and data centres'],operations:['Operations','Monitoring, election technology and field work']};
+$('#xb').innerHTML=Object.keys(GROUPS).map(g=>`<div class="xg ${g} rv"><p class="xl"><b>${esc(GROUPS[g][0])}</b><span>${esc(GROUPS[g][1])}</span></p><div class="xt-w">${CAPS.map((c,i)=>c.group===g?`<button type="button" class="xt" role="tab" id="cap-${c.id}" aria-selected="false" data-i="${i}"><i>${String(i+1).padStart(2,'0')}</i><span>${esc(c.title)}</span></button>`:'').join('')}</div></div>`).join('');
+const projsOf=id=>C.projectCats.map((cs,i)=>cs.includes(id)?i:-1).filter(i=>i>=0);
+function showCap(i,scroll){const c=CAPS[i];$$('#xb .xt').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  const rel=projsOf(c.id);const p=$('#cappanel');p.classList.remove('sw');void p.offsetWidth;p.classList.add('sw');
+  p.innerHTML=`<div class="cp-l"><p class="idx">${esc(GROUPS[c.group][0])} · ${String(i+1).padStart(2,'0')} / ${CAPS.length}</p><h3>${esc(c.title)}</h3><p class="sum">${esc(c.summary)}</p>${c.pending?`<p class="pend">${esc(c.pending)}</p>`:''}</div>
+  <div class="cp-r"><ul>${c.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="rel"><span>${rel.length?'Related projects':'Projects'}</span>${rel.map(k=>`<button type="button" data-cat="${c.id}" data-p="${k+1}">${esc(C.projects[k][0].split(' — ')[0])}</button>`).join('')}<button type="button" class="go" data-cat="${c.id}">View in Projects</button></div></div>`;
+  if(scroll&&innerWidth<1000)p.scrollIntoView({behavior:window.__reduce?'auto':'smooth',block:'nearest'})}
+$('#xb').onclick=e=>{const b=e.target.closest('.xt');if(b)showCap(+b.dataset.i,true)};
+$('#xb').onkeydown=e=>{const k=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(!k||!e.target.closest('.xt'))return;e.preventDefault();const n=(+document.activeElement.dataset.i+k+CAPS.length)%CAPS.length;showCap(n);$('#xb .xt[data-i="'+n+'"]').focus()};
+$('#cappanel').onclick=e=>{const b=e.target.closest('button[data-cat]');if(b)goProjects(b.dataset.cat,b.dataset.p)};
+showCap(0);
+
+/* ---------- Projects: filter by capability area ---------- */
+$('#pfilter').innerHTML=`<button type="button" class="on" data-c="all" aria-pressed="true">All projects</button>`+CAPS.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="false">${esc(c.title)}</button>`).join('')+`<span class="cnt" id="pcount" aria-live="polite"></span>`;
+function setPFilter(id){let n=0;$$('#pfilter button').forEach(b=>{const on=b.dataset.c===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $$('#proj .pr').forEach((p,i)=>{const show=id==='all'||C.projectCats[i].includes(id);p.hidden=!show;if(show){n++;p.classList.add('in')}});
+  const e=$('#pempty');if(id!=='all'&&!n){const c=CAPS.find(x=>x.id===id);e.hidden=false;e.innerHTML=`<p class="idx">Capability area</p><h3>${esc(c.title)}</h3><p class="sum">${esc(c.summary)}</p><ul>${c.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="pend">None of the ten showcased projects is filed under this area, so it is shown at category level. Project-level case studies are to be added.</p>`}else e.hidden=true;
+  $('#pcount').textContent=id==='all'?'10 projects':n+(n===1?' project':' projects')}
+$('#pfilter').onclick=e=>{const b=e.target.closest('button');if(b)setPFilter(b.dataset.c)};
+function goProjects(cat,p){setPFilter(cat);requestAnimationFrame(()=>{const t=p?$('#proj-'+p):$('#pfilter');scrollTo({top:t.getBoundingClientRect().top+scrollY-110,behavior:window.__reduce?'auto':'smooth'})})}
+setPFilter('all');
+
+/* ---------- Geographical coverage: schematic map + list (eight owner-supplied locations) ---------- */
+const COV=C.coverage,MW=800,MH=560,mx=l=>60+(l-68)/30*680,my=l=>500-(l-18)/18*440;
+$('#cvline').textContent=COV.map(c=>c.name).join(' • ');
+const LAB={jk:[14,5,'start'],pb:[14,5,'start'],uk:[14,5,'start'],up:[-14,5,'end'],bihar:[0,-18,'middle'],wb:[14,5,'start'],assam:[14,5,'start'],mh:[14,5,'start']};
+let g='';for(let lo=70;lo<=95;lo+=5)g+=`<path class="gr" d="M${mx(lo)} 40V520"/>`;for(let la=20;la<=35;la+=5)g+=`<path class="gr" d="M40 ${my(la)}H760"/>`;
+const hub=COV[0];
+const covLinks=COV.slice(1).map(c=>{const x1=mx(hub.lon),y1=my(hub.lat),x2=mx(c.lon),y2=my(c.lat),cx=(x1+x2)/2+(y2-y1)*.18,cy=(y1+y2)/2-(x2-x1)*.18;return `<path class="lk" data-id="${c.id}" pathLength="1" d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}"/>`}).join('');
+const nodes=COV.map(c=>{const [dx,dy,a]=LAB[c.id];return `<g class="nd" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.name)}" transform="translate(${mx(c.lon).toFixed(1)} ${my(c.lat).toFixed(1)})"><circle class="ring" r="9"/><circle class="dot" r="5"/><circle class="hit" r="22"/><text x="${dx}" y="${dy}" text-anchor="${a}">${esc(c.name)}</text></g>`}).join('');
+$('#cvmap').innerHTML=`<svg viewBox="130 60 560 450" role="img" aria-label="Schematic map of Bihar, West Bengal, Assam, Jammu & Kashmir, Uttarakhand, Punjab, Uttar Pradesh and Maharashtra">${g}${covLinks}${nodes}</svg>`;
+$('#cvlist').innerHTML=COV.map(c=>`<li><button type="button" role="tab" data-id="${c.id}" aria-selected="false">${esc(c.name)}</button></li>`).join('');
+function showCov(id){const c=COV.find(x=>x.id===id);$$('#cvlist button').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$$('#cvmap .nd').forEach(n=>n.classList.toggle('on',n.dataset.id===id));$$('#cvmap .lk').forEach(l=>l.classList.toggle('on',l.dataset.id===id));
+  const i=$('#cvinfo');i.classList.remove('sw');void i.offsetWidth;i.classList.add('sw');i.innerHTML=`<p class="idx">Location</p><h3>${esc(c.name)}</h3><p>${esc(c.info)}</p>`}
+$('#cvlist').onclick=e=>{const b=e.target.closest('button');if(b)showCov(b.dataset.id)};
+$('#cvmap').onclick=e=>{const n=e.target.closest('.nd');if(n)showCov(n.dataset.id)};
+$('#cvmap').onkeydown=e=>{const n=e.target.closest('.nd');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showCov(n.dataset.id)}};
+showCov('bihar');
+
+/* ---------- Credential wall: the six qualifications, equal in size and typography ---------- */
+const hov=['sw-x','sw-y','sw-c'];
+$('#cw').innerHTML=C.qualifications.map((q,i)=>`<li class="rv"><button type="button" class="cr ${hov[i%3]}" data-t="${esc(q.id)}"><i class="no">${String(i+1).padStart(2,'0')}</i><b>${esc(q.name)}</b><em>${esc(q.detail||'Credential details to be confirmed')}</em><span class="go">View in gallery <u>→</u></span></button></li>`).join('');
+$('#cw').onclick=e=>{const b=e.target.closest('.cr');if(!b)return;filterCerts('all');const card=$$('#certs .cert').find(c=>c.querySelector('h3').textContent===b.dataset.t);if(!card)return;const slot=card.querySelector('.slot.has');if(slot)openLB(slot);else card.scrollIntoView({behavior:window.__reduce?'auto':'smooth',block:'center'})};
+{const row=CAPS.map(c=>`<span>${esc(c.title)}</span>`).join('');$('.ticker .tk').innerHTML=row+row}
+
+/* ---------- Editorial labels: numbered eyebrow + outlined numeral per section ---------- */
+[['about','About'],['expertise','Expertise'],['coverage','Coverage'],['projects','Projects'],['experience','Experience'],['education','Education'],['certifications','Certifications'],['contact','Contact']].forEach(([id,t],i)=>{const w=$('#'+id+' > .wrap');if(!w)return;const n=String(i+1).padStart(2,'0');
+  w.insertAdjacentHTML('afterbegin',`<p class="eyebrow"><b>${n}</b><i></i>${t}</p><span class="secnum" aria-hidden="true">${n}</span>`)});
