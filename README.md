@@ -1,49 +1,77 @@
-# Bittu Kumar — Blue Nexus V12 (Cinematic Executive Portfolio)
+# Bittu Kumar — Cinematic Executive Portfolio
 
-Plain HTML + CSS + vanilla JavaScript. No framework, no build step, no paid service, no external requests (fonts are bundled: Inter and Lora, SIL Open Font License).
+A premium, cinematic, blue-themed professional portfolio for **Bittu Kumar, IT Project Manager and Network Administrator**. Plain HTML, CSS and vanilla JavaScript: no framework, no Node.js or npm, no backend, no database, no paid service. Fonts are bundled (Inter and Lora, SIL Open Font License).
 
-## Run in VS Code
-1. Unzip, then File → Open Folder → select `Bittu_Kumar_Cinematic_Portfolio_V12`.
-2. Install the **Live Server** extension → right-click `index.html` → **Open with Live Server**. (Double-clicking `index.html` also works.)
+## Technology stack
+HTML5 · CSS3 (custom properties, `backdrop-filter`, `@property`) · vanilla JavaScript (IntersectionObserver, Fetch, AbortController) · FormSubmit (feedback email, free third-party service).
 
-## Change log: V11 → V12
-- **Certifications & Professional Qualifications** (new dedicated section): PMP, JCHNE, RHCE, DCA, CCNA and **CYBER SECURITY** in a six-tile credential wall. All six tiles have the same size, the same display typography and the same layout (PMP's date and DCA's issuer appear only as small supporting text). Three different hover lights alternate across the tiles. Each tile opens the matching gallery card. "Sabiour Security" is replaced everywhere by "Cyber Security"; no certificate title, issuer or date was invented for it.
-- **Expertise as a bento:** twelve capability areas in three groups: *Management* (Project Management, IT Project Management), *Infrastructure & Networks* (IT Infrastructure Management, Network Administration, Data Centre Administration, Firewall and Network Infrastructure) and *Operations* (Command Centre Operations, Election Technology Operations, CCTV & Kiosk Monitoring, Railway CCTV / MNVR, Technical Troubleshooting, Field Operations). Every point is taken from the resume / earlier portfolio. Project Management is the highlighted block.
-- **Statistics:** 10+ years, 200–4,500 team members (election operations), 38 districts (Bihar CCTV & kiosk monitoring). The geographical coverage is a separate ribbon listing the eight locations; no state count and no district total is shown.
-- **Projects:** four layouts (standard, mirrored, wide banner, film strip) instead of ten identical ones; capability labels on each project; filter by capability area. Four photo placeholders per project remain.
-- **About** is now a bento with a layered portrait frame and new facts (Since 2013, Patna base, 28-member team led at Wipro InfoTech/IIFL) rather than repeating the hero.
-- **Experience:** large outlined milestone numerals added to the five entries.
-- **Contact** is a bento (email, phone, location, résumé download). Contact details are unchanged.
-- **Typography:** numbered section labels, outlined section numerals, an outlined "IT PROJECT MANAGER" line behind the hero, word-by-word heading reveals.
-- **Intro:** a horizontal lens flare is added as BK appears (the rest of the V11 sequence is kept: void → portal → BK → name → portrait → pass through the portal; skippable and replayable).
-- **Mobile menu:** now a full-screen numbered sheet with staggered links (page scroll locked while open).
-- **Navigation:** same labelled floating glass bar as V11 (Home, About, Expertise, Coverage, Projects, Experience, Education, Certifications, Contact, Resume).
-- Unchanged from V11: the new portrait, theme system and persistence, resume download, coverage map, no audio, no cursor changes.
+## Folder structure
+| Path | Purpose |
+|---|---|
+| `index.html` | All sections, the intro, the navigation, the feedback form |
+| `style.css` | Styling, dark and light themes, responsive rules |
+| `script.js` | Renders content from `config.js`; galleries, lightbox, filters, coverage map |
+| `motion.js` | Intro and replay, scroll reveals, navigation, in-page scrolling and history |
+| `feedback.js` | Feedback form logic (validation, submission, timeout, status messages) |
+| `feedback-config.js` | Receiving email, endpoint, limits, the four status messages |
+| `config.js` | All portfolio content and image mapping |
+| `assets/profile/` | Profile photograph (WebP and JPEG at three sizes, plus the untouched original) |
+| `assets/resume/` | Résumé PDF (unchanged) |
+| `assets/projects/<project folder>/` | Project photographs (`01-basu`, `02-rpcau`, … `10-drcc-bihar`) |
+| `assets/certificates/`, `assets/awards/` | Certificate and award images |
+| `assets/fonts/` | Bundled fonts |
+| `.nojekyll` | Tells GitHub Pages to serve the folder as-is |
 
-## Still needed from Sir
-1. **Certificate images:** put files in `assets/certificates/` named `pmp.jpg`, `jchne.jpg`, `rhce.jpg`, `dca.jpg`, `ccna.jpg`, `cyber-security.jpg` (plus `jetking.jpg`, `sophos.jpg`; awards in `assets/awards/`). Until then each card shows a designed "not added yet" state (no broken images). To add another: add one line in `config.js` → `certificates`.
-2. **Full certificate titles, issuers and dates** for JCHNE, RHCE, CCNA and Cyber Security (nothing was invented). Add `?edit` to the URL to see the note on each card.
-3. **Project photographs** (`assets/projects/project-01 … project-10`, four per project: `project-01-01.jpg` … `-04.jpg`).
-4. **Confirmations:** PMP (IIM Ranchi, February 2026) and the two awards come from the earlier portfolio, not from the resume. The résumé lists Jetking Hardware & Networking (2014), DCA (City Zone, Patna) and a Sophos Firewall XG training certificate; CCNA appears only as a skill.
-5. **The downloadable résumé PDF still says "19 districts"** (two places). The website no longer does. Please update the PDF.
-6. **Jharkhand:** an earlier instruction mentioned it, the final list of eight locations did not. It is not in the coverage map (the résumé's IIFL role, Bihar and Jharkhand, remains in Experience).
-7. Uttarakhand, Punjab and Uttar Pradesh say "details to be added" because no project details were supplied.
+## Run locally (VS Code Live Server)
+1. Unzip and open the folder in VS Code (File → Open Folder).
+2. Install the **Live Server** extension.
+3. Right-click `index.html` → **Open with Live Server**.
+Use Live Server rather than double-clicking the file: the feedback form sends over http(s).
 
-## Content checklist (verified by the automated browser test)
-- [x] Ten projects × four image slots  - [x] Five employment entries  - [x] Eight coverage locations (list + map)
-- [x] No "19 districts" text anywhere on the page or in the source  - [x] 10+, 200–4,500, 38 shown; no state count
-- [x] Project Management and all twelve capability areas (bento, ticker, project filter)
-- [x] Education 61%, 64.25%, 60%  - [x] Six qualifications displayed at identical size, "Cyber Security" spelling, no "Sabiour" left
-- [x] No invented issuer/date on any new certification  - [x] Navigation: ten labelled links, each reaches its section
-- [x] Intro, skip, replay  - [x] Theme toggle and persistence  - [x] Resume download  - [x] Reduced-motion mode  - [x] No horizontal overflow (320–1920 px)
-- [x] No JavaScript errors  - [x] No audio code, no cursor code, no mouse-tracking code (source search)
-- [ ] Not tested: Safari, Firefox, real GPU frame rate, a real touch device
+## Deploy to GitHub Pages
+1. Create a repository and upload the **contents** of this folder to the repository root (so `index.html` is at the top level).
+2. Repository **Settings → Pages → Build and deployment**: Source "Deploy from a branch", branch `main`, folder `/ (root)`.
+3. Open the URL GitHub shows (for example `https://<user>.github.io/<repository>/`).
+All asset paths are relative, so the site also works from a sub-folder. Direct section links such as `…/#projects` work. FormSubmit accepts requests from any origin, but its own limits and rules apply.
 
-## Performance (measured with Chrome's DevTools Protocol in headless Chromium, software rendering)
-- Idle on the hero for 4 s with all ambient animation running: 2 ms of main-thread work.
-- Full-page scroll (552 frames): script ≈ 0.4 ms, style ≈ 0.5 ms, layout ≈ 0.1 ms per frame; total main-thread task ≈ 16 ms per frame in this software-rendered environment (V11 measured ≈ 31 ms in the same setup).
-- These are not real-GPU frame rates and no 60 FPS claim is made. Please record a scroll in Chrome DevTools → Performance on your laptop. Add `?lite` to the URL for the lightweight mode.
-- Techniques: transform/opacity animations, ambient motion only while its section is visible, drift paused while scrolling, no backdrop blur on always-visible fixed UI, IntersectionObserver reveals, lazy-loaded images, one rAF-throttled scroll handler.
+## Feedback system (FormSubmit)
+- Fields: **Name** (required), **Email** (optional, checked only when given), **Rating** (optional, 1–5 stars, can be cleared), **Message** (required, 10–2,000 characters, live counter). There is no category field. A hidden honeypot field (`_honey`) blocks bots; FormSubmit's CAPTCHA protection is left on.
+- Request: JSON `POST` to `https://formsubmit.co/ajax/<receivingEmail>` with the subject "New feedback — Bittu Kumar Portfolio". The visitor's email is sent only when valid (FormSubmit uses it as Reply-To); the rating only when chosen.
+- Behaviour: the JSON `success` value decides success (not the HTTP status alone). A 18-second timeout stops requests from hanging; there is **no automatic retry**, so duplicate emails cannot be created. The submit button is disabled while sending and always restored. The form resets only after the service accepts the message; after any failure the visitor's text is kept.
+- Messages: success "Thank you! Your feedback has been submitted successfully." · failure "Unable to send your feedback. Your message has been preserved. Please try again." · timeout "The request timed out. Please check your connection before trying again."
 
-## Files
-`index.html` · `style.css` · `script.js` (rendering, gallery, viewer) · `motion.js` (intro, reveals, nav, scroll) · `config.js` (all content and paths) · `assets/` · `_backup/` (V11 source and your original V8 ZIP).
+### Status of the current recipient
+The current **testing recipient** is **sagnicbhattacharyya310@gmail.com**. It has been **activated with FormSubmit and three real submissions were confirmed received by the project owner** (all four fields; name, message and a 1-star rating without email; name and message only). That verification was done on the earlier build; the form logic was updated in this release (new messages, timeout, clearable rating), and **this release has not been re-tested with a real submission**.
+
+### Change the recipient later
+Open `feedback-config.js` and change the single line `const receivingEmail = "…";`. The endpoint, the form and the interface need no other change. **A new address must be activated by FormSubmit separately**: send one real test message, open the activation email FormSubmit sends to the new address (check spam), activate it, then send a second test message and confirm it arrives. Until that is done, do not assume delivery to the new address works. (With FormSubmit's AJAX endpoint the address is part of the request URL and is therefore visible in the page source; FormSubmit documents an option to use an alias instead.)
+
+## Add project photographs
+1. Copy the image into the project's folder, for example `assets/projects/01-basu/basu-network-room.jpg`.
+2. Open `config.js`, find `projectMedia`, and add one line:
+   `1: [ { file:"basu-network-room.jpg", caption:"Optional factual caption" } ],`
+   (the number is the project number 1–10; up to four images per project; the first is the large one; the caption appears in the viewer.)
+Images that are not listed make no request, so nothing breaks while a project has fewer than four photographs.
+
+## Add certificate images
+Copy the image (or a PDF) into `assets/certificates/` (or `assets/awards/`), then in `config.js` → `certificates` set `image:"assets/certificates/<name>.jpg"` on that certificate. Suggested file names are in each entry's `slug`. To add another certificate, copy a line and change the text.
+
+## Update professional information
+Everything shown on the site comes from `config.js` (experience, projects, skills, qualifications, coverage, Bihar institutional projects, statistics). Contact details and the hero/about text are in `index.html`. The résumé is `assets/resume/Bittu-Kumar-Resume.pdf`.
+
+## Testing checklist and what was actually tested
+Automated browser tests (Playwright, headless Chromium) on a copy with temporary test images; the FormSubmit service was **mocked** for all feedback tests (this build environment cannot reach formsubmit.co).
+- **Source (20 checks):** JavaScript syntax (`node --check`), balanced HTML, no duplicate IDs, all local file references resolve, no absolute paths (GitHub Pages safe), no unfinished or developer-facing wording, no audio code, no cursor styling or mouse-tracking code, no `_backup` folder, ZIPs or temporary files.
+- **Feedback (52 checks):** every required/optional rule; name, message length and email validation; counter; all four optional-field combinations; exact messages; missing endpoint; HTTP 200 with `success:"false"`; HTTP 500; non-JSON; network failure; activation responses; request timeout with no retry; duplicate-click prevention; loading state; button restored; text preserved on failure; reset only after success; payload content; honeypot; rating clear control.
+- **Site (49 checks):** intro, skip, replay; navigation; every in-page link landing with its heading clear of the fixed navigation; résumé view, download and missing-file message; themes and persistence; galleries and lightbox; content counts (10 projects × 4 slots, 5 employment entries, education, six equal credential tiles, eight locations, ten Bihar entries); reduced motion; no overflow.
+- **Flow (25 checks):** intro runs once per session (about 4.6 s measured), never for direct section links, Escape skips; Back/Forward step between sections and keep fragments; direct links (desktop and mobile); back-to-top; GitHub-Pages-style sub-folder run with no errors or failed requests.
+- **Accessibility, themes and widths (32 checks):** heading order, labels, accessible names, alt text, live regions, `aria-invalid`, visible keyboard focus, keyboard star rating, modal dialog behaviour; no unfinished wording in dark or light; no console errors; widths 360, 390, 768, 1024, 1366 and 1920 px (no overflow, clipping or navigation collisions).
+- **Contrast:** WCAG AA calculated for the palette's text/background pairs; button fills behind white text use a blend of Electric and Royal Blue to reach 5:1.
+- **Visual review** of rendered screenshots in dark, light, tablet and mobile.
+- **Performance (headless, software rendering — not real-GPU numbers):** idle on the hero about 3 ms of main-thread work in 4 s; during a full scroll script ≈ 0.5 ms, style ≈ 0.6 ms and layout ≈ 0.15 ms per frame; total about 22 ms per frame in this environment. No 60 FPS claim is made.
+
+## Known limitations
+- Real email delivery was **not** re-tested in this release (see above); inbox delivery is only as reliable as FormSubmit.
+- Not tested: Safari, Firefox, a real touch device, real-GPU frame rate, full W3C validation.
+- Project photographs and certificate images have not been supplied yet; neutral placeholders are shown and nothing is fabricated.
+- The résumé PDF is unchanged and still contains the old "19 districts" wording in two places; the website does not.

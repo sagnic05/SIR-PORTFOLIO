@@ -8,15 +8,16 @@ const coarse=!matchMedia('(hover:hover) and (pointer:fine)').matches;
 const INTRO_HTML=Q('#intro')?Q('#intro').outerHTML:'';let introTimer=0;
 const setInert=v=>[...document.body.children].forEach(e=>{if(e.id!=='intro'&&e.tagName!=='SCRIPT')e.toggleAttribute('inert',v)});
 function openCurtain(){const intro=Q('#intro');if(!intro||intro.classList.contains('open'))return;clearTimeout(introTimer);
-  intro.classList.add('open');docEl.classList.add('hero-in');scrollTo({top:0,behavior:'instant'});
-  setTimeout(()=>{setInert(false);docEl.classList.remove('intro-on');intro.remove();Q('#main').focus({preventScroll:true})},reduce?250:1300)}
-function runIntro(){const intro=Q('#intro');if(!intro)return;setInert(true);Q('#skip').onclick=openCurtain;Q('#skip').focus({preventScroll:true});
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!intro.isConnected)return;intro.classList.add('run');introTimer=setTimeout(openCurtain,reduce?1600:7400)}))}
-function replayIntro(){if(Q('#intro'))return;docEl.classList.remove('hero-in');docEl.classList.add('intro-on');document.body.insertAdjacentHTML('afterbegin',INTRO_HTML);scrollTo({top:0,behavior:'instant'});runIntro()}
+  intro.classList.add('open');docEl.classList.add('hero-in');if(!location.hash)scrollTo({top:0,behavior:'instant'});
+  setTimeout(()=>{setInert(false);docEl.classList.remove('intro-on');intro.remove();Q('#main').focus({preventScroll:true});if(location.hash)scrollToId(location.hash,false)},reduce?250:1000)}
+function runIntro(){const intro=Q('#intro');if(!intro)return;try{sessionStorage.setItem('introSeen','1')}catch(e){}setInert(true);Q('#skip').onclick=openCurtain;Q('#skip').focus({preventScroll:true});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!intro.isConnected)return;intro.classList.add('run');introTimer=setTimeout(openCurtain,reduce?1600:3400)}))}
+function replayIntro(){if(Q('#intro'))return;docEl.classList.remove('hero-in','no-intro');docEl.classList.add('intro-on');document.body.insertAdjacentHTML('afterbegin',INTRO_HTML);scrollTo({top:0,behavior:'instant'});runIntro()}
 Q('#replay').onclick=replayIntro;
-if(Q('#intro'))runIntro();else{docEl.classList.remove('intro-on');docEl.classList.add('hero-in')}
+if(window.__skipIntro&&Q('#intro'))Q('#intro').remove();   // direct links and repeat visits in a session go straight to the site
+if(Q('#intro'))runIntro();else{docEl.classList.remove('intro-on');docEl.classList.add('hero-in');if(location.hash)addEventListener('load',()=>scrollToId(location.hash,false))}
 // Failsafe: the page can never stay locked behind the intro
-setTimeout(()=>{if(docEl.classList.contains('intro-on')&&Q('#intro')&&!Q('#intro').classList.contains('open'))openCurtain()},9000);
+setTimeout(()=>{if(docEl.classList.contains('intro-on')&&Q('#intro')&&!Q('#intro').classList.contains('open'))openCurtain()},6500);
 
 /* ---------------- Reveals + count-up (IntersectionObserver, unobserved after first use) ---------------- */
 function count(b){const n=+b.dataset.n,s=b.dataset.s;if(reduce){b.textContent=(b.dataset.p||'')+n.toLocaleString()+s;return}let t0;const f=t=>{t0=t0||t;const k=Math.min((t-t0)/1400,1),e=1-Math.pow(1-k,3);b.textContent=(b.dataset.p||'')+Math.round(n*e).toLocaleString()+s;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -34,7 +35,7 @@ QA('.job').forEach(j=>jio.observe(j));
 
 /* ---------------- Ambient animation only while its section is on screen ---------------- */
 const aio=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('live',e.isIntersecting)),{threshold:0});
-QA('.hero,.contact,.numbers,.ticker,.cover').forEach(s=>aio.observe(s));
+QA('.hero,.contact,.numbers,.ticker,.cover,.feedsec').forEach(s=>aio.observe(s));
 document.addEventListener('visibilitychange',()=>docEl.classList.toggle('paused',document.hidden));
 
 /* ---------------- Navigation: active section + sliding glass indicator ---------------- */
@@ -53,7 +54,16 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
 addEventListener('click',e=>{if(nav.classList.contains('open')&&!e.target.closest('#menu,#burger'))menuOpen(false)});
 // Career rail links open the matching entry
 QA('#rail a').forEach(a=>a.addEventListener('click',()=>{const j=Q(a.getAttribute('href'));if(j&&!j.classList.contains('open'))j.querySelector('button').click()}));
-Q('#cue').addEventListener('click',e=>{e.preventDefault();const t=Q('#numbers');scrollTo({top:t.getBoundingClientRect().top+scrollY-70,behavior:reduce?'auto':'smooth'})});
+/* In-page links: scroll so the target's heading sits just below the fixed navigation (measured, so it is right at every screen size and zoom). */
+function navClear(){let b=0;QA('.logo,.tools,#menu').forEach(e=>{const cs=getComputedStyle(e);if(cs.display==='none'||cs.position!=='fixed')return;const r=e.getBoundingClientRect();if(r.top<110&&r.width)b=Math.max(b,r.bottom)});return b}
+function scrollToId(id,smooth){const t=id&&id.length>1?document.getElementById(id.slice(1)):null;if(!t)return false;
+  let y=0;if(id!=='#home'){const ref=t.classList.contains('sec')?(t.querySelector('.eyebrow')||t.querySelector('h2')||t):t;y=Math.max(0,ref.getBoundingClientRect().top+scrollY-(navClear()+24))}
+  scrollTo({top:y,behavior:smooth&&!reduce?'smooth':'auto'});return true}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.classList.contains('skipnav'))return;const id=a.getAttribute('href');if(id.length<2||!document.getElementById(id.slice(1)))return;
+  e.preventDefault();if(nav.classList.contains('open'))menuOpen(false);
+  scrollToId(id,true);if(location.hash!==id){try{history.pushState(null,'',id)}catch(_){}}})   // pushState keeps the fragment and makes Back/Forward step between sections
+addEventListener('popstate',()=>{if(Q('#intro'))return;scrollToId(location.hash||'#home',true)})
+addEventListener('keydown',e=>{if(e.key==='Escape'&&Q('#intro')&&!Q('#intro').classList.contains('open'))openCurtain()})
 Q('#top').onclick=()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 
 /* ---------------- One scroll pass (rAF-throttled, passive). Reads scrollY; writes transforms on a few elements only. ---------------- */

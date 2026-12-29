@@ -9,16 +9,20 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#07152E">
 <!-- Paints before anything else so the intro never flashes the page underneath -->
-<style>#intro{position:fixed;inset:0;z-index:9999;background:#07152E}html.intro-on,html.intro-on body{overflow:hidden}html.intro-on{background:#07152E}</style>
+<style>#intro{position:fixed;inset:0;z-index:9999;background:#07152E}html.intro-on,html.intro-on body{overflow:hidden}html.intro-on{background:#07152E}html.no-intro #intro{display:none}</style>
 <script>
-/* Theme + motion preferences are decided before first paint. Theme persists in localStorage ("theme"). */
-(function(){var d=document.documentElement,t=null;d.classList.add('js','intro-on');
+/* Theme, motion and intro preferences are decided before first paint. Theme persists in localStorage ("theme").
+   The intro plays once per browser session and never for direct section links (#projects etc.); the footer button replays it. */
+(function(){var d=document.documentElement,t=null,skip=false;d.classList.add('js');
 try{t=localStorage.getItem('theme')}catch(e){}
 d.setAttribute('data-theme',t==='light'?'light':'dark');
 var red=matchMedia('(prefers-reduced-motion:reduce)').matches;window.__reduce=red;d.setAttribute('data-motion',red?'reduced':'full');
 var lite=/[?&]lite/.test(location.search)||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
 d.setAttribute('data-perf',lite?'lite':'full');
-try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);scrollTo(0,0)}catch(e){}
+try{skip=(location.hash.length>1)||sessionStorage.getItem('introSeen')==='1'}catch(e){}
+if(/[?&]intro/.test(location.search))skip=false;
+window.__skipIntro=skip;d.classList.add(skip?'no-intro':'intro-on');
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 })();
 </script>
 <link rel="preload" as="image" type="image/webp" href="assets/profile/bittu-kumar-800.webp" imagesrcset="assets/profile/bittu-kumar-480.webp 480w, assets/profile/bittu-kumar-800.webp 800w" imagesizes="(max-width:999px) 80vw, 440px">
@@ -30,7 +34,7 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
 <div id="intro" aria-label="Introduction" role="presentation">
   <div class="i-stage">
     <div class="i-world"><svg class="i-floor" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" style="--k:0" d="M500 300L-700 600"/><path pathLength="1" style="--k:1" d="M500 300L-550 600"/><path pathLength="1" style="--k:2" d="M500 300L-400 600"/><path pathLength="1" style="--k:3" d="M500 300L-250 600"/><path pathLength="1" style="--k:4" d="M500 300L-100 600"/><path pathLength="1" style="--k:5" d="M500 300L50 600"/><path pathLength="1" style="--k:6" d="M500 300L200 600"/><path pathLength="1" style="--k:7" d="M500 300L350 600"/><path pathLength="1" style="--k:8" d="M500 300L500 600"/><path pathLength="1" style="--k:0" d="M500 300L650 600"/><path pathLength="1" style="--k:1" d="M500 300L800 600"/><path pathLength="1" style="--k:2" d="M500 300L950 600"/><path pathLength="1" style="--k:3" d="M500 300L1100 600"/><path pathLength="1" style="--k:4" d="M500 300L1250 600"/><path pathLength="1" style="--k:5" d="M500 300L1400 600"/><path pathLength="1" style="--k:6" d="M500 300L1550 600"/><path pathLength="1" style="--k:7" d="M500 300L1700 600"/><path pathLength="1" style="--k:8" d="M500 300L-700 0"/><path pathLength="1" style="--k:0" d="M500 300L-400 0"/><path pathLength="1" style="--k:1" d="M500 300L-100 0"/><path pathLength="1" style="--k:2" d="M500 300L200 0"/><path pathLength="1" style="--k:3" d="M500 300L500 0"/><path pathLength="1" style="--k:4" d="M500 300L800 0"/><path pathLength="1" style="--k:5" d="M500 300L1100 0"/><path pathLength="1" style="--k:6" d="M500 300L1400 0"/><path pathLength="1" style="--k:7" d="M500 300L1700 0"/><path pathLength="1" style="--k:8" d="M0 303.8H1000"/><path pathLength="1" style="--k:0" d="M0 316.3H1000"/><path pathLength="1" style="--k:1" d="M0 338.2H1000"/><path pathLength="1" style="--k:2" d="M0 370.0H1000"/><path pathLength="1" style="--k:3" d="M0 411.8H1000"/><path pathLength="1" style="--k:4" d="M0 464.0H1000"/><path pathLength="1" style="--k:5" d="M0 526.6H1000"/><path pathLength="1" style="--k:6" d="M0 600.0H1000"/><path pathLength="1" style="--k:7" d="M0 289.8H1000"/><path pathLength="1" style="--k:8" d="M0 256.2H1000"/><path pathLength="1" style="--k:0" d="M0 197.4H1000"/><path pathLength="1" style="--k:1" d="M0 112.2H1000"/><path pathLength="1" style="--k:2" d="M0 0.0H1000"/></svg></div>
-    <i class="i-glow"></i><i class="i-flare"></i><i class="i-beam"></i><i class="i-beam b2"></i>
+    <i class="i-glow"></i><i class="i-flare"></i><i class="i-pulse"></i><i class="i-pulse b"></i><i class="i-beam"></i><i class="i-beam b2"></i>
     <div class="i-portal" aria-hidden="true"><svg viewBox="-100 -100 200 200"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DCEEFF"/><stop offset=".5" stop-color="#2878E5"/><stop offset="1" stop-color="#79B8F5" stop-opacity=".25"/></linearGradient><radialGradient id="pc"><stop offset="0" stop-color="#2878E5" stop-opacity=".0"/><stop offset=".78" stop-color="#174EA6" stop-opacity=".22"/><stop offset="1" stop-color="#79B8F5" stop-opacity=".5"/></radialGradient></defs>
 <circle class="core" r="62" fill="url(#pc)"/>
 <g class="p1"><circle r="96" pathLength="1" class="rg" stroke="url(#pg)"/><path d="M96.0 0.0L93.0 0.0M95.6 8.4L92.6 8.1M94.5 16.7L91.6 16.1M92.7 24.8L89.8 24.1M90.2 32.8L87.4 31.8M87.0 40.6L84.3 39.3M83.1 48.0L80.5 46.5M78.6 55.1L76.2 53.3M73.5 61.7L71.2 59.8M67.9 67.9L65.8 65.8M61.7 73.5L59.8 71.2M55.1 78.6L53.3 76.2M48.0 83.1L46.5 80.5M40.6 87.0L39.3 84.3M32.8 90.2L31.8 87.4M24.8 92.7L24.1 89.8M16.7 94.5L16.1 91.6M8.4 95.6L8.1 92.6M0.0 96.0L0.0 93.0M-8.4 95.6L-8.1 92.6M-16.7 94.5L-16.1 91.6M-24.8 92.7L-24.1 89.8M-32.8 90.2L-31.8 87.4M-40.6 87.0L-39.3 84.3M-48.0 83.1L-46.5 80.5M-55.1 78.6L-53.3 76.2M-61.7 73.5L-59.8 71.2M-67.9 67.9L-65.8 65.8M-73.5 61.7L-71.2 59.8M-78.6 55.1L-76.2 53.3M-83.1 48.0L-80.5 46.5M-87.0 40.6L-84.3 39.3M-90.2 32.8L-87.4 31.8M-92.7 24.8L-89.8 24.1M-94.5 16.7L-91.6 16.1M-95.6 8.4L-92.6 8.1M-96.0 0.0L-93.0 0.0M-95.6 -8.4L-92.6 -8.1M-94.5 -16.7L-91.6 -16.1M-92.7 -24.8L-89.8 -24.1M-90.2 -32.8L-87.4 -31.8M-87.0 -40.6L-84.3 -39.3M-83.1 -48.0L-80.5 -46.5M-78.6 -55.1L-76.2 -53.3M-73.5 -61.7L-71.2 -59.8M-67.9 -67.9L-65.8 -65.8M-61.7 -73.5L-59.8 -71.2M-55.1 -78.6L-53.3 -76.2M-48.0 -83.1L-46.5 -80.5M-40.6 -87.0L-39.3 -84.3M-32.8 -90.2L-31.8 -87.4M-24.8 -92.7L-24.1 -89.8M-16.7 -94.5L-16.1 -91.6M-8.4 -95.6L-8.1 -92.6M-0.0 -96.0L-0.0 -93.0M8.4 -95.6L8.1 -92.6M16.7 -94.5L16.1 -91.6M24.8 -92.7L24.1 -89.8M32.8 -90.2L31.8 -87.4M40.6 -87.0L39.3 -84.3M48.0 -83.1L46.5 -80.5M55.1 -78.6L53.3 -76.2M61.7 -73.5L59.8 -71.2M67.9 -67.9L65.8 -65.8M73.5 -61.7L71.2 -59.8M78.6 -55.1L76.2 -53.3M83.1 -48.0L80.5 -46.5M87.0 -40.6L84.3 -39.3M90.2 -32.8L87.4 -31.8M92.7 -24.8L89.8 -24.1M94.5 -16.7L91.6 -16.1M95.6 -8.4L92.6 -8.1" class="tkm"/></g>
@@ -43,12 +47,6 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
       <i class="i-rule" aria-hidden="true"></i>
       <p class="i-role"><span>IT PROJECT MANAGER</span></p>
       <p class="i-tag"><span>Leading Technology. Managing Complexity. Delivering Impact.</span></p></div>
-    <figure class="i-pt" aria-hidden="true">
-      <i class="i-gp l"></i><i class="i-gp r"></i>
-      <div class="i-pf"><picture><source type="image/webp" srcset="assets/profile/bittu-kumar-480.webp"><img src="assets/profile/bittu-kumar-480.jpg" width="1199" height="1312" alt="" decoding="async"></picture><i class="i-scan"></i></div>
-      <i class="i-br a"></i><i class="i-br b"></i><i class="i-br c"></i><i class="i-br d"></i>
-      <figcaption>IT PROJECT MANAGER</figcaption>
-    </figure>
   </div>
   <button id="skip" type="button">Skip intro</button>
 </div>
@@ -61,8 +59,9 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
 <header id="nav">
   <a href="#home" class="logo" aria-label="Bittu Kumar, home"><span>BK</span></a>
   <nav id="menu" aria-label="Main"><i id="ind" aria-hidden="true"></i>
-    <a href="#home" style="--n:1"><span>Home</span></a><a href="#about" style="--n:2"><span>About</span></a><a href="#expertise" style="--n:3"><span>Expertise</span></a><a href="#coverage" style="--n:4"><span>Coverage</span></a><a href="#projects" style="--n:5"><span>Projects</span></a><a href="#experience" style="--n:6"><span>Experience</span></a><a href="#education" style="--n:7"><span>Education</span></a><a href="#certifications" style="--n:8"><span>Certifications</span></a><a href="#contact" style="--n:9"><span>Contact</span></a>
-    <a class="cv" href="assets/resume/Bittu-Kumar-Resume.pdf" download style="--n:10"><span>Resume</span></a>
+    <a href="#home" style="--n:1"><span>Home</span></a><a href="#about" style="--n:2"><span>About</span></a><a href="#expertise" style="--n:3"><span>Expertise</span></a><a href="#coverage" style="--n:4"><span>Coverage</span></a><a href="#projects" style="--n:5"><span>Projects</span></a><a href="#experience" style="--n:6"><span>Experience</span></a><a href="#education" style="--n:7"><span>Education</span></a><a href="#certifications" style="--n:8"><span>Certifications</span></a><a href="#feedback" style="--n:9"><span>Feedback</span></a>
+    <a href="#contact" style="--n:10"><span>Contact</span></a>
+    <a class="cv" href="assets/resume/Bittu-Kumar-Resume.pdf" download style="--n:11"><span>Resume</span></a>
   </nav>
   <div class="tools">
     <button id="theme" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode">
@@ -82,7 +81,7 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
   </svg>
   <i class="h-floor" aria-hidden="true"></i>
   <div class="h-fx" aria-hidden="true">
-    <i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="st s4"></i><i class="st s5"></i>
+    <i class="h-beam"></i><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="st s4"></i><i class="st s5"></i>
     <svg class="gm g1" viewBox="0 0 60 60"><path d="M30 4l22 13v26L30 56 8 43V17z"/><path d="M30 4v52M8 17l44 26M52 17L8 43"/></svg>
     <svg class="gm g2" viewBox="0 0 60 60"><path d="M30 6l24 24-24 24L6 30z"/><path d="M30 18l12 12-12 12-12-12z"/></svg>
     <svg class="gm g3" viewBox="0 0 60 60"><path d="M10 20l20-10 20 10v20L30 50 10 40z"/><path d="M10 20l20 10 20-10M30 30v20"/></svg>
@@ -109,7 +108,8 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
     </div>
     <div class="h-cta">
       <a class="btn" href="#projects"><span>Explore Projects</span></a>
-      <a class="btn ghost" id="resume" href="assets/resume/Bittu-Kumar-Resume.pdf" download><span>Download Resume</span></a>
+      <a class="btn ghost" id="resume" href="assets/resume/Bittu-Kumar-Resume.pdf" target="_blank" rel="noopener"><span>View Resume</span></a>
+      <a class="btn ghost" href="#contact"><span>Contact</span></a>
     </div>
     <div class="g-now glass edge">
       <p class="k">Currently</p>
@@ -184,6 +184,12 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
     <div class="pfilter glass rv" id="pfilter" role="group" aria-label="Filter projects by capability area"></div>
     <div class="pempty glass" id="pempty" hidden></div>
     <div id="proj"></div>
+    <div class="bihar" id="bihar-projects">
+      <p class="eyebrow2">Dedicated subsection</p>
+      <h3 class="disp2 rv">Bihar Infrastructure &amp; Institutional Projects</h3>
+      <p class="bh-lead rv">Institutional and departmental projects across Bihar, spanning campus LAN/WAN networks, Command &amp; Control Centres and network centres.</p>
+      <ol class="bh-list" id="bihar"></ol>
+    </div>
   </div>
 </section>
 
@@ -215,6 +221,33 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
   </div>
 </section>
 
+<!-- ============ VISITOR FEEDBACK ============ -->
+<section id="feedback" class="sec feedsec">
+  <i class="fs-beam" aria-hidden="true"></i>
+  <div class="wrap">
+    <h2 class="disp rv">Visitor Feedback</h2>
+    <div class="fb glass edge rv">
+      <div class="fb-intro"><p class="idx">Your voice</p><h3>Tell me what you think</h3><p>Share your feedback about the portfolio or the work shown here. Your name is required; your email and a star rating are optional.</p></div>
+      <form id="fbform" novalidate autocomplete="on">
+        <div class="fb-row"><label class="fld"><span>Name <i class="req">required</i></span><input type="text" name="name" required autocomplete="name" aria-describedby="fb-e-name"><em class="err" id="fb-e-name" role="alert"></em></label>
+        <label class="fld"><span>Email <i>optional</i></span><input type="email" name="email" autocomplete="email" inputmode="email" aria-describedby="fb-e-email"><em class="err" id="fb-e-email" role="alert"></em></label></div>
+        <fieldset class="rate"><legend>Rating <i>optional</i></legend>
+          <div class="stars" role="radiogroup" aria-label="Rating from 1 to 5 stars">
+            <input type="radio" name="rating" id="r5" value="5"><label for="r5" title="5 stars"><span class="vh">5 stars</span></label>
+            <input type="radio" name="rating" id="r4" value="4"><label for="r4" title="4 stars"><span class="vh">4 stars</span></label>
+            <input type="radio" name="rating" id="r3" value="3"><label for="r3" title="3 stars"><span class="vh">3 stars</span></label>
+            <input type="radio" name="rating" id="r2" value="2"><label for="r2" title="2 stars"><span class="vh">2 stars</span></label>
+            <input type="radio" name="rating" id="r1" value="1"><label for="r1" title="1 star"><span class="vh">1 star</span></label>
+          </div><button type="button" class="rate-x" id="rateclear" hidden>Clear rating</button></fieldset>
+        <label class="fld"><span>Message <i class="req">required · 10–2,000 characters</i></span><textarea name="message" rows="5" required aria-describedby="fb-e-msg fb-count"></textarea><em class="err" id="fb-e-msg" role="alert"></em><small class="cnt2" id="fb-count">0 / 2000</small></label>
+        <p class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
+        <div class="fb-actions"><button class="btn" id="fbsend" type="submit"><span class="lbl">Send feedback</span><i class="spin" aria-hidden="true"></i></button>
+          <p class="fb-status" id="fbstatus" role="status" aria-live="polite"></p></div>
+      </form>
+    </div>
+  </div>
+</section>
+
 <!-- ============ CONTACT ============ -->
 <section id="contact" class="sec contact">
   <i class="c-beam" aria-hidden="true"></i>
@@ -231,7 +264,7 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
       <a class="cb-mail glass rv" href="mailto:bittukr.singh81025@gmail.com"><small>Email</small><b>bittukr.singh81025@gmail.com</b><span class="btn sm"><span>Send an Email</span></span></a>
       <a class="cb-tel glass rv" href="tel:8102528984"><small>Phone</small><b>8102528984</b><span class="btn sm"><span>Call Now</span></span></a>
       <div class="cb-loc glass rv"><small>Location</small><b>Patna, Bihar</b></div>
-      <a class="cb-cv glass rv" href="assets/resume/Bittu-Kumar-Resume.pdf" download><small>Resume</small><b>Download the full professional résumé (PDF)</b><span class="btn sm ghost"><span>Download Resume</span></span></a>
+      <div class="cb-cv glass rv"><small>Resume</small><b>The full professional résumé (PDF)</b><span class="cv-btns"><a class="btn sm" href="assets/resume/Bittu-Kumar-Resume.pdf" target="_blank" rel="noopener"><span>View Resume</span></a><a class="btn sm ghost" href="assets/resume/Bittu-Kumar-Resume.pdf" download><span>Download Resume</span></a></span></div>
     </div>
   </div>
 </section>
@@ -241,6 +274,7 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
   <b>BITTU KUMAR</b><span>IT Project Manager</span><em>Technology. Leadership. Execution.</em>
   <button id="replay" type="button">Replay intro</button>
 </footer>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <button id="top" type="button" aria-label="Back to top"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1"/></svg><span aria-hidden="true">↑</span></button>
 
 <!-- ============ VIEWER (images + PDFs) ============ -->
@@ -252,7 +286,9 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(loca
 </div>
 
 <script src="config.js?v=20"></script>
+<script src="feedback-config.js?v=20"></script>
 <script src="script.js?v=20"></script>
+<script src="feedback.js?v=20"></script>
 <script src="motion.js?v=20"></script>
 </body>
 </html>

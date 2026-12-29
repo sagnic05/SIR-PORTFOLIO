@@ -11,8 +11,8 @@ const CONFIG = {
   resume: "assets/resume/Bittu-Kumar-Resume.pdf",
   phone: "8102528984", email: "bittukr.singh81025@gmail.com", location: "Patna, Bihar",
 
-  // [number, suffix, label, optional prefix, optional link]. The former election district-count statistic was removed on the owner's instruction.
-  stats: [[10,"+","Years of experience"],[4500,"","Team members led during election operations","200–"],[38,"","Districts, Bihar CCTV & kiosk monitoring"]],
+  // [number, suffix, label, optional prefix, optional link]. The former election district-count statistic is intentionally not used.
+  stats: [[10,"+","Years of experience"],[4500,"","Team members led during election operations","200–"],[38,"","Districts, Bihar CCTV & kiosk monitoring"],[8,"","Geographical locations","","#coverage"]],
 
   experience: [
     ["Brihaspathi Technologies Limited, Patna","Project Manager – IT","Dec 2025 – Present",["Managing multiple projects, including West Bengal Election, Assam Election and East Central Railway (ECR) projects.","Handling project planning, resource coordination, material and inventory tracking, vendor follow-ups and execution monitoring.","Coordinating with internal teams, clients, departments and field teams to resolve operational issues and ensure timely delivery.","Supporting ongoing project execution and coordinating projects in the pipeline."]],
@@ -46,30 +46,58 @@ const CONFIG = {
     ["Command & Control Centre","SCADA"],["Command & Control Centre","GIS","Alert Systems"],["Command & Control Centre","CCTV","Kiosk","NIC","BSNL"],
     ["Election Monitoring","Webcasting","GPS Tracking"],["Webcasting","GPS Tracking","Elections 2024"],["Data Centre","Application Deployment","Emergency Operations"],["CCTV","Kiosk Monitoring","Centralized Platform"]
   ],
-  imageExt: "jpg", // change to "webp" / "png" if you export project photographs in another format
-  projectImage: (p, n) => `assets/projects/project-${String(p).padStart(2,"0")}/project-${String(p).padStart(2,"0")}-${String(n).padStart(2,"0")}.${CONFIG.imageExt}`,
+  // ------------------------------------------------------------------------------------------
+  // PROJECT IMAGES — mapping file section.
+  // Folder per project (descriptive names): assets/projects/01-basu/ … assets/projects/10-drcc-bihar/
+  // To add a photograph: (1) copy it into the project's folder, (2) add one line to projectMedia below.
+  //   projectMedia: { 1: [ { file:"basu-data-centre.jpg", caption:"Optional factual caption" } ] }
+  // Up to four images per project are shown (slot 1 is the large one). Slots without an entry show a designed
+  // placeholder and make NO network request, so missing photographs never cause broken images or console errors.
+  // ------------------------------------------------------------------------------------------
+  projectSlugs: ["01-basu","02-rpcau","03-patna-nagar-nigam-sump-houses","04-wrd-bihar","05-dmd-bihar","06-pnd-bihar","07-ceo-bihar-election","08-ceo-jk-election","09-seoc-maharashtra","10-drcc-bihar"],
+  projectMedia: {
+    // 1: [ { file:"example.jpg", caption:"" } ],
+  },
+  projectImage: (p, n) => { const m=(CONFIG.projectMedia[p]||[])[n-1]; return m?{src:`assets/projects/${CONFIG.projectSlugs[p-1]}/${m.file}`,caption:m.caption||""}:null; },
+
+  // Bihar infrastructure & institutional projects. Abbreviations are kept exactly as supplied.
+  biharProjects: [
+    { abbr:"BASU", name:"Bihar Animal Sciences University, Patna", tag:"Institution" },
+    { abbr:"LAN/WAN", name:"LAN/WAN Campus — BASU", tag:"Campus network" },
+    { abbr:"RPCAU", name:"Dr. Rajendra Prasad Central Agricultural University, Pusa", tag:"Institution" },
+    { abbr:"LAN/WAN", name:"LAN/WAN Campus — RPCAU", tag:"Campus network" },
+    { abbr:"3", name:"Three Colleges", tag:"Institutions" },
+    { abbr:"MWRD", name:"Minor Water Resources Department", tag:"Department" },
+    { abbr:"CCC", name:"WRD — Water Resource Department", tag:"CCC" },
+    { abbr:"P&D", name:"Planning & Development Department", tag:"CCC" },
+    { abbr:"Health", name:"Health Department", tag:"CCC" },
+    { abbr:"RCD", name:"Road Construction Department Network Centre", tag:"Network Centre" }
+  ],
+
 
   // ------------------------------------------------------------------------------------------
   // CERTIFICATES & AWARDS GALLERY  (add a new one = add ONE line below + drop the file in the folder)
   //   kind:  "certificate" | "award"
-  //   file:  path to an image (.jpg .png .webp) or a PDF. If the file is missing the card shows an honest "not added yet" state.
+  //   slug:  base file name expected in the folder (assets/certificates/<slug>.jpg or assets/awards/<slug>.jpg)
+  //   image: set to the real path (image or PDF) once the file is available, for example image:"assets/certificates/<slug>.jpg".
+  //          While null, the card shows an neutral document placeholder and makes no network request.
   // Nothing is invented: these four certificates and two awards are the ones that were already in the portfolio.
   // ------------------------------------------------------------------------------------------
   certificates: [
-    { kind:"certificate", title:"PMP Certificate", issuer:"IIM Ranchi", date:"February 2026", file:"assets/certificates/pmp.jpg" },
-    { kind:"certificate", title:"JCHNE", issuer:"", date:"", file:"assets/certificates/jchne.jpg", note:"Added on the owner's instruction; full certificate title and issuer to be confirmed." },
-    { kind:"certificate", title:"RHCE", issuer:"", date:"", file:"assets/certificates/rhce.jpg", note:"Added on the owner's instruction; issuer and date to be confirmed." },
-    { kind:"certificate", title:"DCA", issuer:"City Zone, Patna", date:"", file:"assets/certificates/dca.jpg" },
-    { kind:"certificate", title:"CCNA", issuer:"", date:"", file:"assets/certificates/ccna.jpg", note:"Listed in the resume skills as CCNA Certified; certificate to be added." },
-    { kind:"certificate", title:"Cyber Security", issuer:"", date:"", file:"assets/certificates/cyber-security.jpg", note:"Corrected from the earlier spelling on the owner's instruction; certificate title and issuer to be confirmed." },
-    { kind:"certificate", title:"Certificate Course in Hardware & Networking", issuer:"Jetking", date:"2014", file:"assets/certificates/jetking.jpg" },
-    { kind:"certificate", title:"Sophos Firewall XG Training Certificate", issuer:"Sophos", date:"", file:"assets/certificates/sophos.jpg" },
-    { kind:"award", title:"Project Excellence Award 2025–2026", issuer:"Brihaspathi Technologies Limited", date:"", file:"assets/awards/project-excellence.jpg" },
-    { kind:"award", title:"Appreciation Letter", issuer:"District Magistrate (DM), Murshidabad", date:"In recognition of project-related work", file:"assets/awards/dm-murshidabad.jpg" }
-    // ,{ kind:"certificate", title:"New certificate name", issuer:"Issuer name", date:"Year", file:"assets/certificates/new-certificate.jpg" }
+    { kind:"certificate", title:"PMP Certificate", issuer:"IIM Ranchi", date:"February 2026", slug:"pmp", image:null },
+    { kind:"certificate", title:"JCHNE", issuer:"", date:"", slug:"jchne", image:null },
+    { kind:"certificate", title:"RHCE", issuer:"", date:"", slug:"rhce", image:null },
+    { kind:"certificate", title:"DCA", issuer:"City Zone, Patna", date:"", slug:"dca", image:null },
+    { kind:"certificate", title:"CCNA", issuer:"", date:"", slug:"ccna", image:null },
+    { kind:"certificate", title:"Cyber Security", issuer:"", date:"", slug:"cyber-security", image:null },
+    { kind:"certificate", title:"Certificate Course in Hardware & Networking", issuer:"Jetking", date:"2014", slug:"jetking", image:null },
+    { kind:"certificate", title:"Sophos Firewall XG Training Certificate", issuer:"Sophos", date:"", slug:"sophos", image:null },
+    { kind:"award", title:"Project Excellence Award 2025–2026", issuer:"Brihaspathi Technologies Limited", date:"", slug:"project-excellence", image:null },
+    { kind:"award", title:"Appreciation Letter", issuer:"District Magistrate (DM), Murshidabad", date:"In recognition of project-related work", slug:"dm-murshidabad", image:null }
+    // ,{ kind:"certificate", title:"New certificate name", issuer:"Issuer name", date:"Year", slug:"new-certificate", image:null }
   ],
 
-  // Professional certifications named by the owner (shown beside, but separate from, academic education)
+  // Professional certifications (shown beside, but separate from, academic education)
   qualifications: [
     { name:"PMP", detail:"IIM Ranchi · February 2026", id:"PMP Certificate" }, { name:"JCHNE", detail:"", id:"JCHNE" }, { name:"RHCE", detail:"", id:"RHCE" },
     { name:"DCA", detail:"City Zone, Patna", id:"DCA" }, { name:"CCNA", detail:"", id:"CCNA" }, { name:"CYBER SECURITY", detail:"", id:"Cyber Security" }
@@ -86,22 +114,22 @@ const CONFIG = {
     { id:"cc", group:"operations", title:"Command Centre Operations", summary:"Command & Control Centre setup and operations for state departments.", points:["Oversaw Command & Control Centre operations for BASU Patna, DMD Bihar, WRD Bihar and the Planning & Development Department, Bihar.","Water Resources Department: centre setup integrating data from multiple SCADA units.","Disaster Management Department: emergency data, alert systems and GIS-based situational awareness.","Planning & Development Department: state-level centre integrating CCTV and kiosk systems across 38 districts."] },
     { id:"election", group:"operations", title:"Election Technology Operations", summary:"Webcasting, GPS vehicle tracking and election monitoring systems.", points:["Bihar: State Election Monitoring System, webcasting and GPS vehicle tracking for the Legislative Election 2025.","Jammu & Kashmir: webcasting and GPS tracking project management during the Legislative and Parliament Elections 2024.","West Bengal and Assam election projects, managed in the current role (Dec 2025 – Present).","Led technical teams of 200–4,500 members during election operations."] },
     { id:"cctv", group:"operations", title:"CCTV & Kiosk Monitoring", summary:"CCTV and kiosk monitoring systems integrated with centralized platforms.", points:["Supervised CCTV and kiosk monitoring across 38 DRCC districts in Bihar.","DRCC Bihar: monitoring system implementation integrated with the centralized platform.","RPCAU, Samastipur: network and CCTV maintenance supporting 24×7 surveillance.","System, laptop and CCTV maintenance support for banking-sector clients."] },
-    { id:"rail", group:"operations", title:"Railway CCTV / MNVR", summary:"Railway CCTV / MNVR project coordination.", points:["Railway CCTV / MNVR project coordination.","East Central Railway (ECR) projects, managed in the current role at Brihaspathi Technologies Limited."], pending:"Detailed railway project case studies are to be added." },
-    { id:"trouble", group:"operations", title:"Technical Troubleshooting", summary:"Hands-on network, desktop and server troubleshooting.", points:["Network troubleshooting for IIFL sites across Bihar and Jharkhand.","Desktop and server troubleshooting across client offices (Windows Server 2000, Windows XP, Windows 7).","System uptime and user support across client branches."], pending:"Project-level examples are to be added." },
-    { id:"field", group:"operations", title:"Field Operations", summary:"Field execution and coordination across multiple locations.", points:["Field execution across multiple locations.","Client, department and field-team coordination.","Led large technical teams, including 200–4,500 members, during election operations.","Led a 28-member multi-location engineering team."], pending:"Project-level examples are to be added." }
+    { id:"rail", group:"operations", title:"Railway CCTV / MNVR", summary:"Railway CCTV / MNVR project coordination.", points:["Railway CCTV / MNVR project coordination.","East Central Railway (ECR) projects, managed in the current role at Brihaspathi Technologies Limited."] },
+    { id:"trouble", group:"operations", title:"Technical Troubleshooting", summary:"Hands-on network, desktop and server troubleshooting.", points:["Network troubleshooting for IIFL sites across Bihar and Jharkhand.","Desktop and server troubleshooting across client offices (Windows Server 2000, Windows XP, Windows 7).","System uptime and user support across client branches."] },
+    { id:"field", group:"operations", title:"Field Operations", summary:"Field execution and coordination across multiple locations.", points:["Field execution across multiple locations.","Client, department and field-team coordination.","Led large technical teams, including 200–4,500 members, during election operations.","Led a 28-member multi-location engineering team."] }
   ],
   // which capability areas each of the ten projects belongs to (index = project number − 1)
   projectCats: [["dc","cc","infra","net","netadmin","itpm","pm"],["cctv","net","netadmin"],["infra"],["cc","infra"],["cc"],["cc","cctv","net"],["election","itpm","pm"],["election","itpm","pm"],["dc","cc","infra"],["cctv"]],
 
-  // Geographical coverage: the eight locations supplied by the owner. lat/lon only position the schematic map.
+  // Geographical coverage: the eight locations. lat/lon only position the schematic map.
   coverage: [
     { id:"bihar", name:"Bihar", lat:25.6, lon:85.1, info:"Legislative Election 2025: State Election Monitoring System, webcasting and GPS vehicle tracking. Also Command & Control Centres, Data Centre operations and CCTV & kiosk monitoring across 38 DRCC districts." },
     { id:"wb", name:"West Bengal", lat:22.6, lon:88.4, info:"Election project, managed in the current role at Brihaspathi Technologies Limited (Dec 2025 – Present)." },
     { id:"assam", name:"Assam", lat:26.2, lon:92.9, info:"Election project, managed in the current role at Brihaspathi Technologies Limited (Dec 2025 – Present)." },
     { id:"jk", name:"Jammu & Kashmir", lat:34.1, lon:74.8, info:"Legislative and Parliament Elections 2024: webcasting and GPS tracking project management for the Chief Electoral Office." },
-    { id:"uk", name:"Uttarakhand", lat:30.3, lon:79.0, info:"Part of the project coverage listed by the owner. Project details to be added." },
-    { id:"pb", name:"Punjab", lat:31.1, lon:75.3, info:"Part of the project coverage listed by the owner. Project details to be added." },
-    { id:"up", name:"Uttar Pradesh", lat:26.8, lon:80.9, info:"Part of the project coverage listed by the owner. Project details to be added." },
+    { id:"uk", name:"Uttarakhand", lat:30.3, lon:79.0, info:"Part of the geographical coverage of completed projects." },
+    { id:"pb", name:"Punjab", lat:31.1, lon:75.3, info:"Part of the geographical coverage of completed projects." },
+    { id:"up", name:"Uttar Pradesh", lat:26.8, lon:80.9, info:"Part of the geographical coverage of completed projects." },
     { id:"mh", name:"Maharashtra", lat:19.1, lon:75.7, info:"Data Centre and SEOC (State Emergency Operations Centre) at Maharashtra Mantralaya." }
   ],
 
